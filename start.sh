@@ -27,7 +27,7 @@ PID_FILE=".adapter.pid"
 ENV_FILE=".env"
 LOG_FILE="${ADAPTER_LOG_FILE:-$PWD/adapter.log}"
 OUT_FILE="$PWD/adapter.out"
-PORT="${ADAPTER_PORT:-32168}"
+PORT="${ADAPTER_PORT:-3001}"
 
 # Load .env if it exists
 if [[ -f "$ENV_FILE" ]]; then

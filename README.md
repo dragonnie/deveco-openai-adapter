@@ -36,7 +36,7 @@ OpenAI-Compatible API Adapter for DevEco AI Service
 ### Prerequisites
 
 - Node.js >= 18.0.0
-- DevEco AI Service (running on port 32167 by default)
+- DevEco AI Service (running on port 4096 by default)
 
 ### Installation
 
@@ -100,7 +100,7 @@ nohup node server.js >> adapter.out 2>&1 &
 const { OpenAI } = require('openai');
 
 const client = new OpenAI({
-  baseURL: 'http://127.0.0.1:32168/v1',
+  baseURL: 'http://127.0.0.1:3001/v1',
   apiKey: 'your-api-key',
 });
 
@@ -135,7 +135,7 @@ main();
 ```json
 {
   "status": "ok",
-  "upstream": "http://127.0.0.1:32167",
+  "upstream": "http://127.0.0.1:4096",
   "model": "DeepSeek-V4.1-Flash-1017",
   "sessions": 2,
   "auxSessions": 1,
@@ -211,9 +211,9 @@ See [`.env.example`](./.env.example) for a complete list of configuration option
 | Variable | Default | Description |
 |----------|---------|-------------|
 | `ADAPTER_HOST` | `127.0.0.1` | Adapter listen address |
-| `ADAPTER_PORT` | `32168` | Adapter listen port |
+| `ADAPTER_PORT` | `3001` | Adapter listen port |
 | `ADAPTER_API_KEY` | `""` | API authentication key (optional) |
-| `DEVECO_BASE_URL` | `http://127.0.0.1:32167` | DevEco AI service URL |
+| `DEVECO_BASE_URL` | `http://127.0.0.1:4096` | DevEco AI service URL |
 | `DEVECO_SERVER_USER` | `deveco` | DevEco service username |
 | `DEVECO_SERVER_PASSWORD` | `""` | DevEco service password |
 | `DEVECO_MODEL_ID` | `DeepSeek-V4.1-Flash-1017` | Model ID |
@@ -238,7 +238,7 @@ See [`.env.example`](./.env.example) for a complete list of configuration option
 ┌─────────────────────────────────────────────────────────────────┐
 │                    DevEco OpenAI Adapter                         │
 │  ┌───────────────────────────────────────────────────────────┐  │
-│  │  HTTP Server (Port 32168)                                  │  │
+│  │  HTTP Server (Port 3001)                                  │  │
 │  │  - Request Validation                                       │  │
 │  │  - Authentication (Bearer Token / API Key)                 │  │
 │  │  - Rate Limiting (Retry with exponential backoff)           │  │
@@ -353,13 +353,13 @@ The `.env` file is automatically included in `.gitignore`. Never commit your `.e
 
 ```bash
 # Health check
-curl http://127.0.0.1:32168/health
+curl http://127.0.0.1:3001/health
 
 # List models
-curl http://127.0.0.1:32168/v1/models
+curl http://127.0.0.1:3001/v1/models
 
 # Chat completion (non-streaming)
-curl -X POST http://127.0.0.1:32168/v1/chat/completions \
+curl -X POST http://127.0.0.1:3001/v1/chat/completions \
   -H "Content-Type: application/json" \
   -H "Authorization: Bearer your-api-key" \
   -d '{
@@ -388,7 +388,7 @@ WORKDIR /app
 
 COPY server.js .
 
-EXPOSE 32168
+EXPOSE 3001
 
 CMD ["node", "server.js"]
 ```
@@ -401,8 +401,8 @@ docker build -t deveco-adapter .
 
 # Run container
 docker run -d \
-  -p 32168:32168 \
-  -e DEVECO_BASE_URL=http://host.docker.internal:32167 \
+  -p 3001:3001 \
+  -e DEVECO_BASE_URL=http://host.docker.internal:4096 \
   --name deveco-adapter \
   deveco-adapter
 ```
