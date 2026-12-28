@@ -32,7 +32,7 @@
 ┌─────────────────────────────────────────────────────────────────┐
 │                    DevEco OpenAI Adapter                         │
 │  ┌───────────────────────────────────────────────────────────┐  │
-│  │  HTTP Server (Port 32168)                                  │  │
+│  │  HTTP Server (Port 3001)                                  │  │
 │  │  - Request Validation                                       │  │
 │  │  - Authentication (Bearer Token / API Key)                 │  │
 │  │  - Rate Limiting (Retry with exponential backoff)           │  │
@@ -87,7 +87,7 @@
 **位置**: `server.js` - `http.createServer()`
 
 **功能**:
-- 监听指定端口（默认 32168）
+- 监听指定端口（默认 3001）
 - 处理 CORS 预检请求
 - 路由处理：
   - `GET /health` - 健康检查
@@ -185,7 +185,7 @@ function auxSessionKey(system) {
 
 **关键配置**:
 ```javascript
-const UPSTREAM = process.env.DEVECO_BASE_URL || 'http://127.0.0.1:32167';
+const UPSTREAM = process.env.DEVECO_BASE_URL || 'http://127.0.0.1:4096';
 const UPSTREAM_TIMEOUT_MS = Number(process.env.UPSTREAM_TIMEOUT_MS || 600000);
 const RATE_LIMIT_RETRIES = Number(process.env.RATE_LIMIT_RETRIES || 4);
 ```
@@ -312,7 +312,7 @@ data: [DONE]
 ```json
 {
   "status": "ok",
-  "upstream": "http://127.0.0.1:32167",
+  "upstream": "http://127.0.0.1:4096",
   "model": "DeepSeek-V4.1-Flash-1017",
   "sessions": 2,
   "auxSessions": 1,
@@ -420,9 +420,9 @@ data: [DONE]
 | 变量名 | 默认值 | 说明 |
 |--------|--------|------|
 | `ADAPTER_HOST` | `127.0.0.1` | 适配器监听地址 |
-| `ADAPTER_PORT` | `32168` | 适配器监听端口 |
+| `ADAPTER_PORT` | `3001` | 适配器监听端口 |
 | `ADAPTER_API_KEY` | `""` | API 认证密钥（可选） |
-| `DEVECO_BASE_URL` | `http://127.0.0.1:32167` | DevEco AI 服务地址 |
+| `DEVECO_BASE_URL` | `http://127.0.0.1:4096` | DevEco AI 服务地址 |
 | `DEVECO_SERVER_USER` | `deveco` | DevEco 服务用户名 |
 | `DEVECO_SERVER_PASSWORD` | `""` | DevEco 服务密码 |
 | `DEVECO_PROVIDER_ID` | `deveco` | AI 提供商 ID |
@@ -480,8 +480,8 @@ node server.js
 nohup node server.js >> adapter.out 2>&1 &
 
 # 指定配置运行
-DEVECO_BASE_URL=http://127.0.0.1:32167 \
-ADAPTER_PORT=32168 \
+DEVECO_BASE_URL=http://127.0.0.1:4096 \
+ADAPTER_PORT=3001 \
 ADAPTER_API_KEY=your-api-key \
 node server.js
 ```
@@ -494,10 +494,10 @@ node server.js
 
 ```bash
 # 健康检查
-curl http://127.0.0.1:32168/health
+curl http://127.0.0.1:3001/health
 
 # 非流式对话
-curl -X POST http://127.0.0.1:32168/v1/chat/completions \
+curl -X POST http://127.0.0.1:3001/v1/chat/completions \
   -H "Content-Type: application/json" \
   -H "Authorization: Bearer your-api-key" \
   -d '{
@@ -509,7 +509,7 @@ curl -X POST http://127.0.0.1:32168/v1/chat/completions \
   }'
 
 # 流式对话
-curl -X POST http://127.0.0.1:32168/v1/chat/completions \
+curl -X POST http://127.0.0.1:3001/v1/chat/completions \
   -H "Content-Type: application/json" \
   -H "Authorization: Bearer your-api-key" \
   -d '{
@@ -527,7 +527,7 @@ curl -X POST http://127.0.0.1:32168/v1/chat/completions \
 const { OpenAI } = require('openai');
 
 const client = new OpenAI({
-  baseURL: 'http://127.0.0.1:32168/v1',
+  baseURL: 'http://127.0.0.1:3001/v1',
   apiKey: 'your-api-key',
 });
 
@@ -625,7 +625,7 @@ WORKDIR /app
 
 COPY server.js .
 
-EXPOSE 32168
+EXPOSE 3001
 
 CMD ["node", "server.js"]
 ```
@@ -636,8 +636,8 @@ docker build -t deveco-adapter .
 
 # 运行容器
 docker run -d \
-  -p 32168:32168 \
-  -e DEVECO_BASE_URL=http://host.docker.internal:32167 \
+  -p 3001:3001 \
+  -e DEVECO_BASE_URL=http://host.docker.internal:4096 \
   --name deveco-adapter \
   deveco-adapter
 ```
@@ -685,13 +685,13 @@ systemctl status deveco-adapter
 **解决方案**:
 ```bash
 # 检查 DevEco 服务是否运行
-lsof -iTCP:32167 -sTCP:LISTEN
+lsof -iTCP:4096 -sTCP:LISTEN
 
 # 检查环境变量
 echo $DEVECO_BASE_URL
 
 # 测试连接
-curl http://127.0.0.1:32167/health
+curl http://127.0.0.1:4096/health
 ```
 
 #### 2. 限流错误

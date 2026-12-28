@@ -6,13 +6,13 @@ const fs = require('node:fs');
 const path = require('node:path');
 const crypto = require('node:crypto');
 
-const UPSTREAM = process.env.DEVECO_BASE_URL || 'http://127.0.0.1:32167';
+const UPSTREAM = process.env.DEVECO_BASE_URL || 'http://127.0.0.1:4096';
 const SERVER_USER = process.env.DEVECO_SERVER_USER || 'deveco';
 const SERVER_PASSWORD = process.env.DEVECO_SERVER_PASSWORD || '';
 const PROVIDER_ID = process.env.DEVECO_PROVIDER_ID || 'deveco';
 const MODEL_ID = process.env.DEVECO_MODEL_ID || 'DeepSeek-V4.1-Flash-1017';
 const HOST = process.env.ADAPTER_HOST || '127.0.0.1';
-const PORT = Number(process.env.ADAPTER_PORT || 32168);
+const PORT = Number(process.env.ADAPTER_PORT || 3001);
 const ADAPTER_API_KEY = process.env.ADAPTER_API_KEY || '';
 const KEEP_SESSIONS = process.env.KEEP_SESSIONS === '1';
 const AGENT_TASKS = process.env.AGENT_TOOLS !== '0';

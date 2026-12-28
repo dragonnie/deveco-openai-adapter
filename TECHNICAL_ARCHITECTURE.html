@@ -326,7 +326,7 @@
                 <p><strong>位置</strong>: `server.js` - `http.createServer()`</p>
                 <p><strong>功能</strong>:</p>
                 <ul>
-                    <li>监听指定端口（默认 32168）</li>
+                    <li>监听指定端口（默认 3001）</li>
                     <li>处理 CORS 预检请求</li>
                     <li>路由处理：
                         <ul>
@@ -384,7 +384,7 @@
                 </ul>
 
                 <div class="code-block">
-<pre><code>const UPSTREAM = process.env.DEVECO_BASE_URL || 'http://127.0.0.1:32167';
+<pre><code>const UPSTREAM = process.env.DEVECO_BASE_URL || 'http://127.0.0.1:4096';
 const UPSTREAM_TIMEOUT_MS = Number(process.env.UPSTREAM_TIMEOUT_MS || 600000);
 const RATE_LIMIT_RETRIES = Number(process.env.RATE_LIMIT_RETRIES || 4);</code></pre>
                 </div>
@@ -436,7 +436,7 @@ const RATE_LIMIT_RETRIES = Number(process.env.RATE_LIMIT_RETRIES || 4);</code></
                     <div class="code-block">
 <pre><code>{
   "status": "ok",
-  "upstream": "http://127.0.0.1:32167",
+  "upstream": "http://127.0.0.1:4096",
   "model": "DeepSeek-V4.1-Flash-1017",
   "sessions": 2,
   "auxSessions": 1,
@@ -555,7 +555,7 @@ data: [DONE]</code></pre>
                         </tr>
                         <tr>
                             <td><code>ADAPTER_PORT</code></td>
-                            <td><code>32168</code></td>
+                            <td><code>3001</code></td>
                             <td>适配器监听端口</td>
                         </tr>
                         <tr>
@@ -565,7 +565,7 @@ data: [DONE]</code></pre>
                         </tr>
                         <tr>
                             <td><code>DEVECO_BASE_URL</code></td>
-                            <td><code>http://127.0.0.1:32167</code></td>
+                            <td><code>http://127.0.0.1:4096</code></td>
                             <td>DevEco AI 服务地址</td>
                         </tr>
                         <tr>
@@ -709,8 +709,8 @@ node server.js
 nohup node server.js >> adapter.out 2>&1 &
 
 # 指定配置运行
-DEVECO_BASE_URL=http://127.0.0.1:32167 \
-ADAPTER_PORT=32168 \
+DEVECO_BASE_URL=http://127.0.0.1:4096 \
+ADAPTER_PORT=3001 \
 ADAPTER_API_KEY=your-api-key \
 node server.js</code></pre>
                 </div>
@@ -720,10 +720,10 @@ node server.js</code></pre>
                 <h4>使用 cURL</h4>
                 <div class="code-block">
 <pre><code># 健康检查
-curl http://127.0.0.1:32168/health
+curl http://127.0.0.1:3001/health
 
 # 非流式对话
-curl -X POST http://127.0.0.1:32168/v1/chat/completions \
+curl -X POST http://127.0.0.1:3001/v1/chat/completions \
   -H "Content-Type: application/json" \
   -H "Authorization: Bearer your-api-key" \
   -d '{
@@ -735,7 +735,7 @@ curl -X POST http://127.0.0.1:32168/v1/chat/completions \
   }'
 
 # 流式对话
-curl -X POST http://127.0.0.1:32168/v1/chat/completions \
+curl -X POST http://127.0.0.1:3001/v1/chat/completions \
   -H "Content-Type: application/json" \
   -H "Authorization: Bearer your-api-key" \
   -d '{
@@ -752,7 +752,7 @@ curl -X POST http://127.0.0.1:32168/v1/chat/completions \
 <pre><code>const { OpenAI } = require('openai');
 
 const client = new OpenAI({
-  baseURL: 'http://127.0.0.1:32168/v1',
+  baseURL: 'http://127.0.0.1:3001/v1',
   apiKey: 'your-api-key',
 });
 
@@ -892,7 +892,7 @@ WORKDIR /app
 
 COPY server.js .
 
-EXPOSE 32168
+EXPOSE 3001
 
 CMD ["node", "server.js"]</code></pre>
                 </div>
@@ -902,8 +902,8 @@ docker build -t deveco-adapter .
 
 # 运行容器
 docker run -d \
-  -p 32168:32168 \
-  -e DEVECO_BASE_URL=http://host.docker.internal:32167 \
+  -p 3001:3001 \
+  -e DEVECO_BASE_URL=http://host.docker.internal:4096 \
   --name deveco-adapter \
   deveco-adapter</code></pre>
                 </div>
@@ -947,13 +947,13 @@ systemctl status deveco-adapter</code></pre>
                     <p><strong>解决方案</strong>:</p>
                     <div class="code-block">
 <pre><code># 检查 DevEco 服务是否运行
-lsof -iTCP:32167 -sTCP:LISTEN
+lsof -iTCP:4096 -sTCP:LISTEN
 
 # 检查环境变量
 echo $DEVECO_BASE_URL
 
 # 测试连接
-curl http://127.0.0.1:32167/health</code></pre>
+curl http://127.0.0.1:4096/health</code></pre>
                     </div>
                 </div>
 

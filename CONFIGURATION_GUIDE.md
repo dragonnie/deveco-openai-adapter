@@ -17,14 +17,14 @@ The DevEco AI service must be running before the adapter can connect to it.
 ### Check if DevEco service is running
 
 ```bash
-# Check if port 32167 is listening (default DevEco port)
-lsof -nP -iTCP:32167 -sTCP:LISTEN
+# Check if port 4096 is listening (default DevEco port)
+lsof -nP -iTCP:4096 -sTCP:LISTEN
 ```
 
 Expected output:
 ```
 COMMAND   PID   USER   FD   TYPE             DEVICE   SIZE/OFF   NODE   NAME
-node    12345  dragon   25u  IPv6  0x...       0t0                 TCP  127.0.0.1:32167 (LISTEN)
+node    12345  dragon   25u  IPv6  0x...       0t0                 TCP  127.0.0.1:4096 (LISTEN)
 ```
 
 If the service is not running, start DevEco Studio and enable the AI features.
@@ -37,7 +37,7 @@ The DevEco service uses basic authentication. You need to obtain:
 
 ```bash
 # Find the DevEco process and extract password from environment
-DEVECO_PID=$(lsof -nP -iTCP:32167 -sTCP:LISTEN -t | head -1)
+DEVECO_PID=$(lsof -nP -iTCP:4096 -sTCP:LISTEN -t | head -1)
 ps eww -p "${DEVECO_PID}" -o command= | tr ' ' '\n' | sed -n 's/^DEVECO_SERVER_PASSWORD=//p'
 ```
 
@@ -69,8 +69,8 @@ Here's a fully annotated `.env` file with all options explained:
 # Host to listen on (use 127.0.0.1 for local-only access)
 ADAPTER_HOST=127.0.0.1
 
-# Port to listen on (default: 32168, adjacent to DevEco's 32167)
-ADAPTER_PORT=32168
+# Port to listen on (default: 3001, adjacent to DevEco's 4096)
+ADAPTER_PORT=3001
 
 # Optional API key for authenticating clients to the adapter.
 # Leave empty to disable authentication (not recommended for production).
@@ -80,8 +80,8 @@ ADAPTER_API_KEY=your_secret_key_here
 # Upstream Configuration (DevEco AI Service)
 # ============================================
 
-# URL of the DevEco AI service (default: http://127.0.0.1:32167)
-DEVECO_BASE_URL=http://127.0.0.1:32167
+# URL of the DevEco AI service (default: http://127.0.0.1:4096)
+DEVECO_BASE_URL=http://127.0.0.1:4096
 
 # DevEco service username (default: deveco)
 DEVECO_SERVER_USER=deveco
@@ -199,7 +199,7 @@ node server.js
 
 Expected output:
 ```
-2026-12-28T05:03:40.385Z listening on http://127.0.0.1:32168 upstream=http://127.0.0.1:32167 model=deveco/DeepSeek-V4.1-Flash-1017 agentTasks=true images=false defaultWorkdir=(auto) log=./adapter.log
+2026-12-28T05:03:40.385Z listening on http://127.0.0.1:3001 upstream=http://127.0.0.1:4096 model=deveco/DeepSeek-V4.1-Flash-1017 agentTasks=true images=false defaultWorkdir=(auto) log=./adapter.log
 ```
 
 ### Background Mode (daemon)
@@ -223,14 +223,14 @@ nohup node server.js > adapter.out 2>&1 &
 ### Health Check
 
 ```bash
-curl http://127.0.0.1:32168/health
+curl http://127.0.0.1:3001/health
 ```
 
 Expected response:
 ```json
 {
   "status": "ok",
-  "upstream": "http://127.0.0.1:32167",
+  "upstream": "http://127.0.0.1:4096",
   "model": "DeepSeek-V4.1-Flash-1017",
   "sessions": 0,
   "auxSessions": 0,
@@ -242,7 +242,7 @@ Expected response:
 ### Model List
 
 ```bash
-curl http://127.0.0.1:32168/v1/models
+curl http://127.0.0.1:3001/v1/models
 ```
 
 Expected response:
@@ -269,7 +269,7 @@ Expected response:
 ### Test Chat Completion
 
 ```bash
-curl -X POST http://127.0.0.1:32168/v1/chat/completions \
+curl -X POST http://127.0.0.1:3001/v1/chat/completions \
   -H "Content-Type: application/json" \
   -H "Authorization: Bearer your_secret_key_here" \
   -d '{
@@ -292,7 +292,7 @@ from openai import OpenAI
 
 # Point to the adapter instead of OpenAI's API
 client = OpenAI(
-    base_url="http://127.0.0.1:32168/v1",
+    base_url="http://127.0.0.1:3001/v1",
     api_key="your_secret_key_here"  # ADAPTER_API_KEY
 )
 
@@ -310,7 +310,7 @@ print(response.choices[0].message.content)
 import OpenAI from "openai";
 
 const client = new OpenAI({
-  baseURL: "http://127.0.0.1:32168/v1",
+  baseURL: "http://127.0.0.1:3001/v1",
   apiKey: "your_secret_key_here", // ADAPTER_API_KEY
 });
 
@@ -338,7 +338,7 @@ from langchain_openai import ChatOpenAI
 llm = ChatOpenAI(
     model="DeepSeek-V4.1-Flash-1017",
     openai_api_key="your_secret_key_here",
-    openai_api_base="http://127.0.0.1:32168/v1",
+    openai_api_base="http://127.0.0.1:3001/v1",
 )
 
 response = llm.invoke("Hello!")
@@ -354,7 +354,7 @@ print(response.content)
 The DevEco service is not running. Start DevEco Studio and verify:
 
 ```bash
-curl http://127.0.0.1:32167/health
+curl http://127.0.0.1:4096/health
 ```
 
 ### "Invalid API key" Error
